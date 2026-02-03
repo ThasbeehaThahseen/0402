@@ -135,8 +135,15 @@ export const EditProductPage = () => {
       const response = await axios.get(`${API}/products/${productId}`);
       const product = response.data;
 
+      // Extract image colors from images
+      const imageColors = (product.images || []).map((img, index) => ({
+        imageIndex: index,
+        color: img.color || ''
+      })).filter(ic => ic.color);
+
       setFormData({
         images: product.images || [],
+        imageColors: imageColors,
         fabric: product.fabric || '',
         customFabric: '',
         primaryColor: product.primary_color || '',
