@@ -66,6 +66,7 @@ export const EditProductPage = () => {
   const [loadingProduct, setLoadingProduct] = useState(true);
   const [formData, setFormData] = useState({
     images: [],
+    imageColors: [], // Array to store color per image
     fabric: '',
     customFabric: '',
     primaryColor: '',
