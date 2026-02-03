@@ -489,13 +489,18 @@ export const AddProductPage = () => {
         headers: { Authorization: `Bearer ${token}` }
       });
 
-      // Add images to the product
+      // Add images to the product with their colors
       const productId = response.data.id;
-      for (const image of formData.images) {
+      for (let i = 0; i < formData.images.length; i++) {
+        const image = formData.images[i];
+        const colorData = formData.imageColors.find(ic => ic.imageIndex === i);
         const imageFormData = new FormData();
         const blob = await fetch(image.url).then(r => r.blob());
         imageFormData.append('file', blob, 'image.jpg');
         imageFormData.append('is_primary', image.is_primary);
+        if (colorData && colorData.color) {
+          imageFormData.append('color', colorData.color);
+        }
 
         await axios.post(`${API}/products/${productId}/add-image`, imageFormData, {
           headers: { 
