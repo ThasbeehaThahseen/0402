@@ -1121,6 +1121,22 @@ export const AddProductPage = () => {
                   <p>{formData.primaryColor}</p>
                 </div>
 
+                {formData.imageColors.length > 0 && (
+                  <div className="preview-section">
+                    <div className="preview-header">
+                      <h4>Image Colors</h4>
+                      <Button size="sm" variant="ghost" onClick={() => handleEditFromPreview(2)} data-testid="edit-image-colors">
+                        <Edit2 size={16} /> Edit
+                      </Button>
+                    </div>
+                    <div>
+                      {formData.imageColors.map((ic, idx) => (
+                        <p key={idx}>Image {ic.imageIndex + 1}: {ic.color}</p>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {formData.availableColors.length > 0 && (
                   <div className="preview-section">
                     <div className="preview-header">
