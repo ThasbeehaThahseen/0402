@@ -234,6 +234,83 @@ export const AddProductPage = () => {
     }
   };
 
+  const detectColorForSpecificImage = async (imageIndex) => {
+    if (!formData.images[imageIndex]) {
+      toast({
+        title: 'Error',
+        description: 'Image not found',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    try {
+      setDetectingColorForImage(imageIndex);
+      const image = formData.images[imageIndex];
+      
+      const formDataColor = new FormData();
+      formDataColor.append('image_base64', image.base64);
+
+      const response = await axios.post(`${API}/detect-color`, formDataColor, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      const detectedColor = response.data.primary_color;
+      
+      // Update imageColors array
+      const newImageColors = [...formData.imageColors];
+      const existingIndex = newImageColors.findIndex(ic => ic.imageIndex === imageIndex);
+      
+      if (existingIndex >= 0) {
+        newImageColors[existingIndex] = { imageIndex, color: detectedColor };
+      } else {
+        newImageColors.push({ imageIndex, color: detectedColor });
+      }
+      
+      setFormData({ ...formData, imageColors: newImageColors });
+      
+      toast({
+        title: 'Color Detected',
+        description: `Color detected as: ${detectedColor}`
+      });
+    } catch (error) {
+      console.error('Error detecting color:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to detect color',
+        variant: 'destructive'
+      });
+    } finally {
+      setDetectingColorForImage(null);
+    }
+  };
+
+  const setColorForImage = (imageIndex, color) => {
+    const newImageColors = [...formData.imageColors];
+    const existingIndex = newImageColors.findIndex(ic => ic.imageIndex === imageIndex);
+    
+    if (existingIndex >= 0) {
+      newImageColors[existingIndex] = { imageIndex, color };
+    } else {
+      newImageColors.push({ imageIndex, color });
+    }
+    
+    setFormData({ ...formData, imageColors: newImageColors });
+  };
+
+  const getColorForImage = (imageIndex) => {
+    const colorData = formData.imageColors.find(ic => ic.imageIndex === imageIndex);
+    return colorData ? colorData.color : '';
+  };
+
+  const navigateImage = (direction) => {
+    if (direction === 'prev' && currentImageIndex > 0) {
+      setCurrentImageIndex(currentImageIndex - 1);
+    } else if (direction === 'next' && currentImageIndex < formData.images.length - 1) {
+      setCurrentImageIndex(currentImageIndex + 1);
+    }
+  };
+
   const toggleColor = (color) => {
     const newColors = formData.availableColors.includes(color)
       ? formData.availableColors.filter(c => c !== color)
