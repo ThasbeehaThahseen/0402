@@ -520,6 +520,16 @@ export const EditProductPage = () => {
 
   const handlePublish = async () => {
     try {
+      // Update images with their colors
+      const updatedImages = formData.images.map((img, index) => {
+        const colorData = formData.imageColors.find(ic => ic.imageIndex === index);
+        return {
+          url: img.url,
+          is_primary: img.is_primary,
+          color: colorData ? colorData.color : (img.color || null)
+        };
+      });
+
       const productData = {
         name: formData.itemName,
         short_description: formData.shortDescription,
@@ -531,10 +541,7 @@ export const EditProductPage = () => {
         price: formData.price,
         is_new_arrival: formData.isFreshArrivalTag,
         show_in_fresh_arrivals: formData.showInFreshArrivals,
-        images: formData.images.map(img => ({
-          url: img.url,
-          is_primary: img.is_primary
-        }))
+        images: updatedImages
       };
 
       await axios.put(`${API}/products/${productId}`, productData, {
