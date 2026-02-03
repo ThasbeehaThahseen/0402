@@ -407,8 +407,8 @@ export const AddProductPage = () => {
         return formData.images.length >= 2;
       case 1: // Fabric
         return formData.fabric !== '';
-      case 2: // Primary Color
-        return formData.primaryColor !== '';
+      case 2: // Available Colours (formerly Primary Color)
+        return formData.imageColors.length === formData.images.length && formData.imageColors.every(ic => ic.color);
       case 3: // Other Colors
         return true; // Optional step
       case 4: // Sizes
