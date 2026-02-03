@@ -569,6 +569,7 @@ async def add_product_image(
     product_id: str,
     file: UploadFile = File(...),
     is_primary: bool = Form(False),
+    color: Optional[str] = Form(None),
     username: str = Depends(verify_token)
 ):
     """Add an image to a product"""
@@ -582,7 +583,7 @@ async def add_product_image(
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
     
-    new_image = {"url": image_url, "is_primary": is_primary}
+    new_image = {"url": image_url, "is_primary": is_primary, "color": color}
     
     await db.products.update_one(
         {"id": product_id},
