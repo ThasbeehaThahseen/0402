@@ -92,6 +92,8 @@ export const EditProductPage = () => {
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [generatingDescription, setGeneratingDescription] = useState(false);
   const [detectingColor, setDetectingColor] = useState(false);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [detectingColorForImage, setDetectingColorForImage] = useState(null);
 
   useEffect(() => {
     if (!loading && !isAuthenticated) {
