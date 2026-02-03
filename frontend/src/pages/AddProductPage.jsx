@@ -644,68 +644,180 @@ export const AddProductPage = () => {
               </div>
             )}
 
-            {/* Step 2: Primary Color */}
+            {/* Step 2: Available Colours */}
             {currentStep === 2 && (
-              <div className="step-content" data-testid="step-primary-color">
+              <div className="step-content" data-testid="step-available-colours">
                 <p className="step-instruction">
-                  The website will auto-detect the color. Confirm or change it.
+                  Select color for each uploaded image. Use Auto-Detect or manually select from the dropdown.
                 </p>
                 
-                {/* Show uploaded image */}
-                {formData.images.length > 0 && (
-                  <div className="preview-image-container">
-                    <img 
-                      src={formData.images.find(img => img.is_primary)?.url || formData.images[0].url} 
-                      alt="Product preview" 
-                      className="preview-image"
-                      style={{ maxWidth: '300px', maxHeight: '300px', objectFit: 'contain', margin: '20px auto', display: 'block', border: '2px solid #e5e7eb', borderRadius: '8px' }}
-                    />
-                  </div>
-                )}
-                
-                <Button 
-                  onClick={detectColorFromImage} 
-                  disabled={detectingColor || formData.images.length === 0}
-                  data-testid="detect-color-btn"
-                  className="detect-color-btn"
-                >
-                  {detectingColor ? 'Detecting...' : 'Auto-Detect Color'}
-                </Button>
-
-                {detectedColor && (
-                  <div className="detected-color" data-testid="detected-color">
-                    <p>Detected Color: <strong>{detectedColor}</strong></p>
-                  </div>
-                )}
-
-                <div className="color-selection-section">
-                  <p>Select or confirm primary color:</p>
-                  <div className="colors-palette">
-                    {colors.slice(0, 50).map((color) => (
-                      <div
-                        key={color.name || color}
-                        className={`color-option ${formData.primaryColor === (color.name || color) ? 'selected' : ''}`}
-                        onClick={() => setFormData({ ...formData, primaryColor: color.name || color })}
-                        data-testid={`color-${color.name || color}`}
-                        title={color.name || color}
+                {formData.images.length > 0 ? (
+                  <div className="image-carousel-container" style={{ marginTop: '20px' }}>
+                    {/* Image Display with Navigation */}
+                    <div className="carousel-wrapper" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '20px' }}>
+                      {/* Previous Arrow */}
+                      <button
+                        onClick={() => navigateImage('prev')}
+                        disabled={currentImageIndex === 0}
+                        style={{
+                          padding: '10px 15px',
+                          fontSize: '24px',
+                          border: 'none',
+                          background: currentImageIndex === 0 ? '#e5e7eb' : '#3b82f6',
+                          color: currentImageIndex === 0 ? '#9ca3af' : 'white',
+                          borderRadius: '8px',
+                          cursor: currentImageIndex === 0 ? 'not-allowed' : 'pointer',
+                          transition: 'all 0.2s'
+                        }}
+                        data-testid="prev-image-btn"
                       >
-                        <div 
-                          className="color-swatch"
-                          style={{ backgroundColor: color.hex || color.toLowerCase() }}
-                        />
-                        <span className="color-name">{color.name || color}</span>
+                        ‹
+                      </button>
+
+                      {/* Current Image Display */}
+                      <div style={{ flex: '1', maxWidth: '500px', textAlign: 'center' }}>
+                        <div style={{ 
+                          border: '2px solid #e5e7eb', 
+                          borderRadius: '12px', 
+                          padding: '20px',
+                          backgroundColor: '#f9fafb'
+                        }}>
+                          <img 
+                            src={formData.images[currentImageIndex]?.url} 
+                            alt={`Product ${currentImageIndex + 1}`} 
+                            style={{ 
+                              maxWidth: '100%', 
+                              maxHeight: '400px', 
+                              objectFit: 'contain',
+                              borderRadius: '8px'
+                            }}
+                          />
+                          <div style={{ 
+                            marginTop: '15px', 
+                            fontSize: '14px', 
+                            color: '#6b7280',
+                            fontWeight: '500'
+                          }}>
+                            Image {currentImageIndex + 1} of {formData.images.length}
+                          </div>
+                        </div>
                       </div>
-                    ))}
+
+                      {/* Next Arrow */}
+                      <button
+                        onClick={() => navigateImage('next')}
+                        disabled={currentImageIndex === formData.images.length - 1}
+                        style={{
+                          padding: '10px 15px',
+                          fontSize: '24px',
+                          border: 'none',
+                          background: currentImageIndex === formData.images.length - 1 ? '#e5e7eb' : '#3b82f6',
+                          color: currentImageIndex === formData.images.length - 1 ? '#9ca3af' : 'white',
+                          borderRadius: '8px',
+                          cursor: currentImageIndex === formData.images.length - 1 ? 'not-allowed' : 'pointer',
+                          transition: 'all 0.2s'
+                        }}
+                        data-testid="next-image-btn"
+                      >
+                        ›
+                      </button>
+                    </div>
+
+                    {/* Color Selection for Current Image */}
+                    <div style={{ marginTop: '30px', padding: '20px', border: '1px solid #e5e7eb', borderRadius: '8px', backgroundColor: 'white' }}>
+                      <h4 style={{ marginBottom: '15px', fontSize: '16px', fontWeight: '600' }}>
+                        Color for Image {currentImageIndex + 1}
+                      </h4>
+                      
+                      {/* Auto-Detect Button */}
+                      <Button 
+                        onClick={() => detectColorForSpecificImage(currentImageIndex)} 
+                        disabled={detectingColorForImage === currentImageIndex}
+                        data-testid={`detect-color-btn-${currentImageIndex}`}
+                        style={{ marginBottom: '15px', width: '100%' }}
+                      >
+                        {detectingColorForImage === currentImageIndex ? 'Detecting...' : 'Auto-Detect Color'}
+                      </Button>
+
+                      {/* Color Dropdown with Search */}
+                      <div style={{ marginTop: '15px' }}>
+                        <Label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: '500' }}>
+                          Select Color:
+                        </Label>
+                        <Select 
+                          value={getColorForImage(currentImageIndex)} 
+                          onValueChange={(value) => setColorForImage(currentImageIndex, value)}
+                        >
+                          <SelectTrigger data-testid={`color-select-${currentImageIndex}`}>
+                            <SelectValue placeholder="Select a color" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <div style={{ padding: '8px' }}>
+                              <Input
+                                placeholder="Search colors..."
+                                onChange={(e) => {
+                                  const searchTerm = e.target.value.toLowerCase();
+                                  // Filter logic handled by the select component
+                                }}
+                                style={{ marginBottom: '8px' }}
+                              />
+                            </div>
+                            {colors.map((color) => {
+                              const colorName = typeof color === 'string' ? color : color.name;
+                              const colorHex = typeof color === 'string' ? color.toLowerCase() : color.hex;
+                              return (
+                                <SelectItem key={colorName} value={colorName}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                    <div 
+                                      style={{ 
+                                        width: '20px', 
+                                        height: '20px', 
+                                        backgroundColor: colorHex,
+                                        border: '1px solid #d1d5db',
+                                        borderRadius: '4px'
+                                      }}
+                                    />
+                                    <span>{colorName}</span>
+                                  </div>
+                                </SelectItem>
+                              );
+                            })}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Display Selected Color */}
+                      {getColorForImage(currentImageIndex) && (
+                        <div style={{ 
+                          marginTop: '15px', 
+                          padding: '12px', 
+                          backgroundColor: '#f0fdf4', 
+                          border: '1px solid #86efac',
+                          borderRadius: '8px'
+                        }}>
+                          <p style={{ margin: 0, fontSize: '14px', color: '#166534', fontWeight: '500' }}>
+                            ✓ Selected Color: <strong>{getColorForImage(currentImageIndex)}</strong>
+                          </p>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Progress Indicator */}
+                    <div style={{ 
+                      marginTop: '20px', 
+                      padding: '15px', 
+                      backgroundColor: '#f9fafb', 
+                      borderRadius: '8px',
+                      textAlign: 'center'
+                    }}>
+                      <p style={{ margin: 0, fontSize: '14px', color: '#6b7280' }}>
+                        Colors Selected: <strong>{formData.imageColors.filter(ic => ic.color).length}</strong> / {formData.images.length}
+                      </p>
+                    </div>
                   </div>
-                  
-                  <Input
-                    placeholder="Search or type color name"
-                    value={formData.primaryColor}
-                    onChange={(e) => setFormData({ ...formData, primaryColor: e.target.value })}
-                    data-testid="color-search-input"
-                    className="color-search"
-                  />
-                </div>
+                ) : (
+                  <p style={{ color: '#ef4444', marginTop: '20px' }}>Please upload images first.</p>
+                )}
               </div>
             )}
 
