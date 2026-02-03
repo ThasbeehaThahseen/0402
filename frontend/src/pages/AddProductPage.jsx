@@ -27,7 +27,7 @@ const API = `${BACKEND_URL}/api`;
 const STEPS = [
   'Upload Images',
   'Fabric Selection',
-  'Primary Color',
+  'Available Colours',
   'Other Colors',
   'Sizes',
   'Item Details',
