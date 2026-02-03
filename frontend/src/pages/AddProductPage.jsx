@@ -65,6 +65,7 @@ export const AddProductPage = () => {
   const [editingFromPreview, setEditingFromPreview] = useState(false);
   const [formData, setFormData] = useState({
     images: [],
+    imageColors: [], // Array to store color per image: [{ imageIndex: 0, color: "Red" }]
     fabric: '',
     customFabric: '',
     primaryColor: '',
