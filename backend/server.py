@@ -185,6 +185,7 @@ class OwnerResponse(BaseModel):
 class ProductImage(BaseModel):
     url: str
     is_primary: bool = False
+    color: Optional[str] = None
 
 class Product(BaseModel):
     model_config = ConfigDict(extra="ignore")
